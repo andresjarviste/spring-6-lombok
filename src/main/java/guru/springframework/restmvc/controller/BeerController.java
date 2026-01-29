@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -22,6 +23,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
+import guru.springframework.restmvc.model.BeerStyle;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -63,9 +65,14 @@ public class BeerController {
     }
 
     @RequestMapping(value = BEER_PATH, method = RequestMethod.GET)
-    public List<BeerDTO> listBeers() {
-        log.debug("List Beers in controller was called");
-        return beerService.listBeers();
+    public List<BeerDTO> listBeers(
+        @RequestParam(required = false) String beerName,
+        @RequestParam(required = false) String beerStyle
+    ) {
+        return beerService.listBeers(
+            beerName, 
+            beerStyle == null ? null : BeerStyle.valueOf(beerStyle)
+        );
     }
 
     @RequestMapping(value = BEER_PATH_ID, method = RequestMethod.GET)

@@ -6,14 +6,16 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import guru.springframework.restmvc.model.BeerStyle;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 
 import guru.springframework.restmvc.repositories.BeerRepository;
+import guru.springframework.restmvc.entities.Beer;
 import guru.springframework.restmvc.mappers.BeerMapper;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
-import guru.springframework.restmvc.entities.Beer;
+
 import java.util.concurrent.atomic.AtomicReference;
 import org.springframework.util.StringUtils;
 
@@ -25,12 +27,24 @@ public class BeerServiceJPA implements BeerService {
     private final BeerMapper beerMapper;
 
     @Override
-    public List<BeerDTO> listBeers() {
-        return beerRepository
-            .findAll()
-            .stream()
+    public List<BeerDTO> listBeers(String beerName, BeerStyle beerStyle) {
+        List<Beer> beerList;
+
+        if (StringUtils.hasText(beerName) && beerStyle == null) {
+            beerList = listBeersByName(beerName);
+        } else if (beerStyle != null && !StringUtils.hasText(beerName)) {
+            beerList = beerRepository.findAllByBeerStyle(beerStyle);
+        } else {
+            beerList = beerRepository.findAll();
+        }
+
+        return beerList.stream()
             .map(beerMapper::beerToBeerDTO)
             .collect(Collectors.toList());
+    }
+
+    public List<Beer> listBeersByName(String beerName) {
+        return beerRepository.findAllByBeerNameIsLikeIgnoreCase("%" + beerName + "%");
     }
 
     @Override

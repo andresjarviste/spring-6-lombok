@@ -10,12 +10,24 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigDecimal;
+import java.util.List;
+
+import org.springframework.context.annotation.Import;
+import guru.springframework.restmvc.bootstrap.BootstrapData;
+import guru.springframework.restmvc.services.BeerCsvServiceImpl;
 
 @DataJpaTest
+@Import({BootstrapData.class, BeerCsvServiceImpl.class})
 class BeerRepositoryTest {
 
     @Autowired
     BeerRepository beerRepository;
+
+    @Test
+    void testFindBeerByName() {
+        List<Beer> beers = beerRepository.findAllByBeerNameIsLikeIgnoreCase("%IPA%");
+        assertThat(beers.size()).isEqualTo(336);
+    }
 
     @Test
     void testSaveBeerNameTooLong() {

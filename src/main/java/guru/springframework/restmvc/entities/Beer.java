@@ -23,6 +23,8 @@ import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.Digits;
 import org.hibernate.type.SqlTypes;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 @Getter
 @Setter
@@ -60,6 +62,9 @@ public class Beer {
     @PositiveOrZero
     @Digits(integer = 5, fraction = 2, message = "Invalid price")
     private BigDecimal price;
+    
+    @CreationTimestamp
     private LocalDateTime createdDate;
+    @UpdateTimestamp
     private LocalDateTime updateDate;
 }

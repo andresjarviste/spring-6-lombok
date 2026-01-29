@@ -45,6 +45,6 @@ public class MySqlTestIT {
     void testListBeers() {
         List<Beer> beers = beerRepository.findAll();
         assertThat(beers.size()).isGreaterThan(0);
-        assertThat(beers.size()).isEqualTo(3);
+        assertThat(beers.size()).isEqualTo(2413);
     }
 }

@@ -28,6 +28,10 @@ import org.springframework.http.MediaType;
 import tools.jackson.databind.ObjectMapper;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.hamcrest.Matchers.is;
+import guru.springframework.restmvc.model.BeerStyle;
 
 @SpringBootTest
 public class BeerControllerTestIT {
@@ -53,6 +57,21 @@ public class BeerControllerTestIT {
         mockMvc = MockMvcBuilders.webAppContextSetup(wac).build();
     }
 
+    @Test
+    void testListBeerByName() throws Exception {
+        mockMvc.perform(get(BeerController.BEER_PATH)
+            .queryParam("beerName", "IPA"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.size()", is(336)));
+    }
+
+    @Test
+    void testListBeerByStyle() throws Exception {
+        mockMvc.perform(get(BeerController.BEER_PATH)
+            .queryParam("beerStyle", BeerStyle.IPA.name()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.size()", is(548)));
+    }
 
     @Rollback
     @Transactional
@@ -102,8 +121,8 @@ public class BeerControllerTestIT {
 
     @Test
     void testListBeers() {
-        List<BeerDTO> beers = beerController.listBeers();
-        assertThat(beers.size()).isEqualTo(3);
+        List<BeerDTO> beers = beerController.listBeers(null, null);
+        assertThat(beers.size()).isEqualTo(2413);
     }
 
     @Rollback
@@ -111,7 +130,7 @@ public class BeerControllerTestIT {
     @Test
     void testEmptyList() {
         beerRepository.deleteAll();
-        List<BeerDTO> beers = beerController.listBeers();
+        List<BeerDTO> beers = beerController.listBeers(null, null);
         assertThat(beers.size()).isEqualTo(0);
     }
 
