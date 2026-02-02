@@ -8,7 +8,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.beans.factory.annotation.Autowired;
 import guru.springframework.restmvc.repositories.BeerRepository;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -32,6 +31,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.hamcrest.Matchers.is;
 import guru.springframework.restmvc.model.BeerStyle;
+import org.hamcrest.core.IsNull;
+import org.springframework.data.domain.Page;
 
 @SpringBootTest
 public class BeerControllerTestIT {
@@ -58,19 +59,73 @@ public class BeerControllerTestIT {
     }
 
     @Test
+    void tesListBeersByStyleAndNameShowInventoryTrue() throws Exception {
+        mockMvc.perform(get(BeerController.BEER_PATH)
+                        .queryParam("beerName", "IPA")
+                        .queryParam("beerStyle", BeerStyle.IPA.name())
+                        .queryParam("showInventory", "true")
+                        .queryParam("pageNumber", "1")
+                        .queryParam("pageSize", "500"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.size()", is(310)))
+                .andExpect(jsonPath("$.content.[0].quantityOnHand").value(IsNull.notNullValue()));
+    }
+
+    @Test
+    void tesListBeersByStyleAndNameShowInventoryTruePage2() throws Exception {
+        mockMvc.perform(get(BeerController.BEER_PATH)
+                        .queryParam("beerName", "IPA")
+                        .queryParam("beerStyle", BeerStyle.IPA.name())
+                        .queryParam("showInventory", "true")
+                        .queryParam("pageNumber", "2")
+                        .queryParam("pageSize", "50"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.size()", is(50)))
+                .andExpect(jsonPath("$.content.[0].quantityOnHand").value(IsNull.notNullValue()));
+    }
+
+    @Test
+    void tesListBeersByStyleAndNameShowInventoryFalse() throws Exception {
+        mockMvc.perform(get(BeerController.BEER_PATH)
+                        .queryParam("beerName", "IPA")
+                        .queryParam("beerStyle", BeerStyle.IPA.name())
+                        .queryParam("showInventory", "false")
+                        .queryParam("pageNumber", "1")
+                        .queryParam("pageSize", "500"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.size()", is(310)))
+                .andExpect(jsonPath("$.content.[0].quantityOnHand").value(IsNull.nullValue()));
+    }
+
+    @Test
+    void tesListBeersByStyleAndName() throws Exception {
+        mockMvc.perform(get(BeerController.BEER_PATH)
+                        .queryParam("beerName", "IPA")
+                        .queryParam("beerStyle", BeerStyle.IPA.name())
+                        .queryParam("pageNumber", "1")
+                        .queryParam("pageSize", "500"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.size()", is(310)));
+    }
+
+    @Test
     void testListBeerByName() throws Exception {
         mockMvc.perform(get(BeerController.BEER_PATH)
-            .queryParam("beerName", "IPA"))
+            .queryParam("beerName", "IPA")
+            .queryParam("pageNumber", "1")
+            .queryParam("pageSize", "500"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.size()", is(336)));
+            .andExpect(jsonPath("$.content.size()", is(336)));
     }
 
     @Test
     void testListBeerByStyle() throws Exception {
         mockMvc.perform(get(BeerController.BEER_PATH)
-            .queryParam("beerStyle", BeerStyle.IPA.name()))
+            .queryParam("beerStyle", BeerStyle.IPA.name())
+            .queryParam("pageNumber", "1")
+            .queryParam("pageSize", "600"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.size()", is(548)));
+            .andExpect(jsonPath("$.content.size()", is(548)));
     }
 
     @Rollback
@@ -121,8 +176,8 @@ public class BeerControllerTestIT {
 
     @Test
     void testListBeers() {
-        List<BeerDTO> beers = beerController.listBeers(null, null);
-        assertThat(beers.size()).isEqualTo(2413);
+        Page<BeerDTO> beers = beerController.listBeers(null, null, false, 1, 3000);
+        assertThat(beers.getContent().size()).isEqualTo(2413);
     }
 
     @Rollback
@@ -130,8 +185,9 @@ public class BeerControllerTestIT {
     @Test
     void testEmptyList() {
         beerRepository.deleteAll();
-        List<BeerDTO> beers = beerController.listBeers(null, null);
-        assertThat(beers.size()).isEqualTo(0);
+        Page<BeerDTO> beers = beerController.listBeers(
+                null, null, false,1, 25);
+        assertThat(beers.getContent().size()).isEqualTo(0);
     }
 
     @Test

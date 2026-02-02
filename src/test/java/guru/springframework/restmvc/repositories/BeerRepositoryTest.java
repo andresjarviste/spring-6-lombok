@@ -14,6 +14,7 @@ import java.util.List;
 
 import org.springframework.context.annotation.Import;
 import guru.springframework.restmvc.bootstrap.BootstrapData;
+import org.springframework.data.domain.Page;
 import guru.springframework.restmvc.services.BeerCsvServiceImpl;
 
 @DataJpaTest
@@ -25,8 +26,8 @@ class BeerRepositoryTest {
 
     @Test
     void testFindBeerByName() {
-        List<Beer> beers = beerRepository.findAllByBeerNameIsLikeIgnoreCase("%IPA%");
-        assertThat(beers.size()).isEqualTo(336);
+        Page<Beer> beers = beerRepository.findAllByBeerNameIsLikeIgnoreCase("%IPA%", null);
+        assertThat(beers.getContent().size()).isEqualTo(336);
     }
 
     @Test

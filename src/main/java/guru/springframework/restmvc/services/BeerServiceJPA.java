@@ -8,6 +8,7 @@ import java.util.UUID;
 
 import guru.springframework.restmvc.model.BeerStyle;
 import org.springframework.context.annotation.Primary;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import guru.springframework.restmvc.repositories.BeerRepository;
@@ -18,6 +19,9 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.concurrent.atomic.AtomicReference;
 import org.springframework.util.StringUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 @Service
 @Primary
@@ -26,25 +30,51 @@ public class BeerServiceJPA implements BeerService {
     private final BeerRepository beerRepository;
     private final BeerMapper beerMapper;
 
-    @Override
-    public List<BeerDTO> listBeers(String beerName, BeerStyle beerStyle) {
-        List<Beer> beerList;
+    private final static int DEFAULT_PAGE = 0;
+    private final static int DEFAULT_PAGE_SIZE = 25;
 
-        if (StringUtils.hasText(beerName) && beerStyle == null) {
-            beerList = listBeersByName(beerName);
-        } else if (beerStyle != null && !StringUtils.hasText(beerName)) {
-            beerList = beerRepository.findAllByBeerStyle(beerStyle);
-        } else {
-            beerList = beerRepository.findAll();
-        }
+    public PageRequest buildPageRequest(Integer pageNumber, Integer pageSize) {
+        int queryPageNumber = pageNumber == null ? DEFAULT_PAGE : pageNumber-1;
+        int queryPageSize = pageSize == null ? DEFAULT_PAGE_SIZE : pageSize;
 
-        return beerList.stream()
-            .map(beerMapper::beerToBeerDTO)
-            .collect(Collectors.toList());
+        Sort sort = Sort.by(Sort.Order.asc("beerName"));
+
+        return PageRequest.of(queryPageNumber, queryPageSize, sort);
     }
 
-    public List<Beer> listBeersByName(String beerName) {
-        return beerRepository.findAllByBeerNameIsLikeIgnoreCase("%" + beerName + "%");
+    @Override
+    public Page<BeerDTO> listBeers(String beerName, BeerStyle beerStyle, Boolean showInventory, Integer pageNumber, Integer pageSize) {
+        Page<Beer> beerPage;
+
+        PageRequest pageRequest = buildPageRequest(pageNumber, pageSize);
+
+        if (StringUtils.hasText(beerName) && beerStyle == null) {
+            beerPage = listBeersByName(beerName, pageRequest);
+        } else if (beerStyle != null && !StringUtils.hasText(beerName)) {
+            beerPage = beerRepository.findAllByBeerStyle(beerStyle, pageRequest);
+        } else if (beerStyle != null &&  StringUtils.hasText(beerName))  {
+            beerPage = listBeersByNameAndStyle(beerName, beerStyle, pageRequest);
+        } else {
+            beerPage = beerRepository.findAll(pageRequest);
+        }
+
+        if ( showInventory != null && !showInventory) {
+            beerPage.forEach(beer -> beer.setQuantityOnHand(null));
+        }
+
+        // return beerPage.stream()
+        //     .map(beerMapper::beerToBeerDTO)
+        //     .collect(Collectors.toList());
+
+        return beerPage.map(beerMapper::beerToBeerDTO);
+    }
+
+    public Page<Beer> listBeersByNameAndStyle(String beerName, BeerStyle beerStyle, Pageable pageable) {
+        return beerRepository.findAllByBeerNameIsLikeIgnoreCaseAndBeerStyle("%" + beerName + "%", beerStyle, pageable);
+    }
+
+    public Page<Beer> listBeersByName(String beerName, Pageable pageable) {
+        return beerRepository.findAllByBeerNameIsLikeIgnoreCase("%" + beerName + "%", pageable);
     }
 
     @Override

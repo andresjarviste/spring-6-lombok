@@ -7,7 +7,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import guru.springframework.restmvc.model.BeerDTO;
 
-import java.util.List;
 import java.util.UUID;
 
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,6 +23,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import guru.springframework.restmvc.model.BeerStyle;
+import org.springframework.data.domain.Page;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -65,14 +65,19 @@ public class BeerController {
     }
 
     @RequestMapping(value = BEER_PATH, method = RequestMethod.GET)
-    public List<BeerDTO> listBeers(
+    public Page<BeerDTO> listBeers(
         @RequestParam(required = false) String beerName,
-        @RequestParam(required = false) String beerStyle
+        @RequestParam(required = false) String beerStyle,
+        @RequestParam(required = false) Boolean showInventory,
+        @RequestParam(required = false) Integer pageNumber,
+        @RequestParam(required = false) Integer pageSize
     ) {
         return beerService.listBeers(
             beerName, 
-            beerStyle == null ? null : BeerStyle.valueOf(beerStyle)
-        );
+            beerStyle == null ? null : BeerStyle.valueOf(beerStyle),
+            showInventory == null ? false : showInventory,
+            pageNumber,
+            pageSize);
     }
 
     @RequestMapping(value = BEER_PATH_ID, method = RequestMethod.GET)
