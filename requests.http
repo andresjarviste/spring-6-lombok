@@ -3,11 +3,16 @@ Accept: application/json
 
 
 ###
+GET http://localhost:8080/api/v1/beer?beerName=ALE&beerStyle=ALE
+Accept: application/json
+
+
+###
 DELETE http://localhost:8080/api/v1/beer/6a3ccc94-bcbd-4d66-b6c4-8ba1bb639f5e
 Accept: application/json
 
 ###
-GET http://localhost:8080/api/v1/beer/dadb2ed9-0fef-447f-92ad-315940b3bc61
+GET http://localhost:8080/api/v1/beer/0a963f23-3aa5-4992-9f05-6eb99db0d652
 Accept: application/json
 
 ###
